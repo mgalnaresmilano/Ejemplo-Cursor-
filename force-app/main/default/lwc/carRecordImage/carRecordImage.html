@@ -1,0 +1,26 @@
+<template>
+    <lightning-card title="Imagen del coche" icon-name="standard:photo">
+        <div class="wrap">
+            <template if:true={hasImage}>
+                <div class="img-frame">
+                    <img
+                        src={imageUrl}
+                        alt="Fotografía del coche"
+                        class="car-img"
+                        onerror={handleImgError}
+                    />
+                </div>
+            </template>
+            <template if:false={hasImage}>
+                <div class="empty-state">
+                    <template if:true={loadError}>
+                        <p>No se pudo cargar la imagen o el registro.</p>
+                    </template>
+                    <template if:false={loadError}>
+                        <p>No hay URL de imagen en este coche. Completa el campo <strong>Imagen URL</strong>.</p>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

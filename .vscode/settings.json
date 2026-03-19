@@ -1,0 +1,26 @@
+{
+  "editor.tokenColorCustomizations": {
+    "textMateRules": [
+      {
+        "scope": [
+          "comment",
+          "comment.line",
+          "comment.block",
+          "comment.line.double-slash",
+          "comment.line.double-slash.java",
+          "punctuation.definition.comment"
+        ],
+        "settings": {
+          "foreground": "#2ea043"
+        }
+      }
+    ]
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/bower_components": true,
+    "**/.sf": true,
+    "**/.sfdx": true
+  },
+  "xml.preferences.showSchemaDocumentationType": "none"
+}

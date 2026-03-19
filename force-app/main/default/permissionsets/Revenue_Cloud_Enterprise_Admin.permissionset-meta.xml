@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Clases Apex Enterprise Cloud. El resto de objetos (Product2, Quote, etc.) usa el perfil del usuario (p. ej. System Administrator).</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Revenue Cloud Enterprise Admin</label>
+
+    <classAccesses>
+        <apexClass>EnterpriseCloudBundleSetup</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EnterpriseCloudPricingService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EnterpriseCloudConfigValidator</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EnterpriseCloudQuoteLineDiscount</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+</PermissionSet>

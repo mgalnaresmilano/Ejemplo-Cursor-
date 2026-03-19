@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Tramos volumen Enterprise Cloud: 1–19 sin dto.; 20–79 10%; 80+ 30% (bundle e hijos mismo %)</description>
+    <label>Volume Discount Tier</label>
+    <pluralLabel>Volume Discount Tiers</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

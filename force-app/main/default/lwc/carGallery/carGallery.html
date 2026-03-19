@@ -1,0 +1,166 @@
+<template>
+    <lightning-card title="Galería de Coches" icon-name="standard:automobile">
+        <div class="container">
+            <!-- Barra de búsqueda y filtros -->
+            <div class="filters-container">
+                <div class="search-box">
+                    <lightning-input 
+                        type="search" 
+                        label="Buscar" 
+                        placeholder="Marca, modelo o color..."
+                        value={searchTerm}
+                        onchange={handleSearchChange}
+                        class="search-input">
+                    </lightning-input>
+                </div>
+                <div class="filter-box">
+                    <lightning-combobox
+                        label="Tipo de Combustible"
+                        value={selectedFuelType}
+                        options={fuelTypes}
+                        onchange={handleFuelTypeChange}
+                        class="fuel-filter">
+                    </lightning-combobox>
+                </div>
+            </div>
+
+            <!-- Contador de resultados -->
+            <div class="results-info" if:true={hasCars}>
+                <p>{resultsText}</p>
+            </div>
+
+            <!-- Grid de coches -->
+            <div class="cars-grid" if:true={hasCars}>
+                <template for:each={filteredCars} for:item="car">
+                    <div key={car.Id} class="car-card" data-id={car.Id} onclick={handleCarClick}>
+                        <div class="car-image-container">
+                            <img 
+                                src={car.Imagen_URL__c} 
+                                alt="Coche"
+                                class="car-image"
+                                onerror={handleImageError}
+                                data-car-id={car.Id}
+                            />
+                            <div class="fuel-badge fuel-{car.Combustible__c?.toLowerCase() || 'default'}">
+                                {car.Combustible__c}
+                            </div>
+                        </div>
+                        <div class="car-info">
+                            <h3 class="car-title">{car.Marca__c} {car.Modelo__c}</h3>
+                            <div class="car-specs">
+                                <div class="spec-item">
+                                    <lightning-icon icon-name="utility:calendar" size="xx-small" class="spec-icon"></lightning-icon>
+                                    <span>{car.Ano__c}</span>
+                                </div>
+                                <div class="spec-item">
+                                    <lightning-icon icon-name="utility:gauge" size="xx-small" class="spec-icon"></lightning-icon>
+                                    <span>{car.formattedKm}</span>
+                                </div>
+                                <div class="spec-item">
+                                    <lightning-icon icon-name="utility:palette" size="xx-small" class="spec-icon"></lightning-icon>
+                                    <span>{car.Color__c}</span>
+                                </div>
+                            </div>
+                            <div class="car-price">{car.formattedPrice}</div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Mensaje cuando no hay resultados -->
+            <div class="no-results" if:false={hasCars}>
+                <lightning-icon icon-name="utility:automobile" size="large" class="no-results-icon"></lightning-icon>
+                <p class="no-results-title">No se encontraron coches</p>
+                <p class="no-results-detail">{noResultsMessage}</p>
+                <template if:true={showSeedDemoButton}>
+                    <lightning-button
+                        variant="brand"
+                        label="Cargar coches de demostración"
+                        title="Inserta 8 coches de ejemplo si la galería está vacía"
+                        onclick={handleSeedDemo}
+                        class="seed-demo-btn">
+                    </lightning-button>
+                </template>
+                <template if:true={seedLoading}>
+                    <lightning-spinner alternative-text="Cargando..." size="small" class="seed-spinner"></lightning-spinner>
+                </template>
+            </div>
+        </div>
+
+        <!-- Modal de detalle -->
+        <template if:true={selectedCar}>
+            <div class="car-modal" onclick={handleModalBackdropClick}>
+                <div class="modal-content" onclick={handleModalContentClick} role="dialog" aria-modal="true">
+                    <div class="modal-header">
+                        <h2>{selectedCar.Marca__c} {selectedCar.Modelo__c}</h2>
+                        <lightning-button-icon 
+                            icon-name="utility:close" 
+                            alternative-text="Cerrar"
+                            onclick={closeModal}
+                            class="close-button">
+                        </lightning-button-icon>
+                    </div>
+                    <div class="modal-body">
+                        <div class="modal-image-container modal-image-open-record">
+                            <img
+                                src={selectedCar.Imagen_URL__c}
+                                alt=""
+                                class="modal-car-image"
+                                onerror={handleImageError}
+                            />
+                            <a
+                                href={selectedCarRecordHref}
+                                class="modal-image-link"
+                                title="Abrir ficha del coche"
+                                onclick={handleRecordLinkClick}>
+                                <span class="modal-image-hint">Clic aquí para abrir la ficha del coche</span>
+                            </a>
+                        </div>
+                        <div class="modal-record-actions">
+                            <lightning-button
+                                variant="brand"
+                                label="Abrir ficha del coche"
+                                title="Ir al registro en Car__c"
+                                icon-name="utility:new_window"
+                                onclick={handleOpenRecordButton}>
+                            </lightning-button>
+                        </div>
+                        <div class="modal-details">
+                            <div class="detail-section">
+                                <h3>Información General</h3>
+                                <div class="detail-grid">
+                                    <div class="detail-item">
+                                        <label>Año</label>
+                                        <span>{selectedCar.Ano__c}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Precio</label>
+                                        <span class="detail-price">{selectedCar.formattedPrice}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Color</label>
+                                        <span>{selectedCar.Color__c}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Combustible</label>
+                                        <span class="fuel-badge-inline fuel-{selectedCar.Combustible__c?.toLowerCase() || 'default'}">
+                                            {selectedCar.Combustible__c}
+                                        </span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Kilometraje</label>
+                                        <span>{selectedCar.formattedKm}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="detail-section" if:true={selectedCar.Descripcion__c}>
+                                <h3>Descripción</h3>
+                                <p>{selectedCar.Descripcion__c}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </lightning-card>
+</template>
